@@ -505,28 +505,36 @@ const regressionTests = [
   {mockChanges
     .filter((change) => change.field === selectedChange)
     .map((change) => (
-      <div key={change.field}>
-        <p>
-          <strong>Changed Field:</strong> {change.field}
-        </p>
+      <div className="change-details-content" key={change.field}>
 
-        <p>
-          <strong>Old API:</strong> {change.oldValue}
-        </p>
+        <div className="detail-row">
+          <span>Changed Field</span>
+          <strong>{change.field}</strong>
+        </div>
 
-        <p>
-          <strong>New API:</strong> {change.newValue}
-        </p>
+        <div className="detail-row">
+          <span>Old API</span>
+          <strong>{change.oldValue}</strong>
+        </div>
 
-        <p>
-          <strong>Change Type:</strong> {change.changeType}
-        </p>
+        <div className="detail-row">
+          <span>New API</span>
+          <strong>{change.newValue}</strong>
+        </div>
 
-        <p>
-          <strong>Description:</strong> {change.description}
-        </p>
+        <div className="detail-row">
+          <span>Change Type</span>
+          <span className={`change-type-badge ${change.changeType.toLowerCase()}`}>
+            {change.changeType}
+          </span>
+        </div>
+
+        <div className="detail-description">
+          <span>Description</span>
+          <p>{change.description}</p>
+        </div>
+
       </div>
-      
     ))}
 </div>
 <div className="blast-radius">

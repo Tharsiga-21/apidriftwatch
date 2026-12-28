@@ -860,3 +860,60 @@ button {
   color: #4ade80;
   background: #183b2b;
 }
+/* API Change Details Panel */
+
+.change-details-content {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #293548;
+}
+
+.detail-row > span:first-child,
+.detail-description > span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.detail-row strong {
+  color: #e2e8f0;
+  font-size: 14px;
+  text-align: right;
+}
+
+.change-type-badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.change-type-badge.breaking {
+  color: #f87171;
+  background: #451f28;
+}
+
+.change-type-badge.non-breaking {
+  color: #4ade80;
+  background: #183b2b;
+}
+
+.detail-description {
+  padding-top: 18px;
+}
+
+.detail-description p {
+  margin-top: 8px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+}
