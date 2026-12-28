@@ -1028,3 +1028,34 @@ button {
   font-size: 14px;
   line-height: 1.6;
 }
+/* Loading Spinner */
+
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #94a3b8;
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* File Upload Error State */
+
+.upload-error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  color: #f87171;
+  background: #451f28;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}

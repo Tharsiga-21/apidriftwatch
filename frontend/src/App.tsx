@@ -430,7 +430,14 @@ const regressionTests = [
   disabled={isComparing}
 >
   <GitCompareArrows size={17} />
-  {isComparing ? "Comparing..." : "Compare Specifications"}
+  {isComparing ? (
+  <>
+    <span className="loading-spinner"></span>
+    Comparing...
+  </>
+) : (
+  "Compare Specifications"
+)}
 </button>
             </div>
 
