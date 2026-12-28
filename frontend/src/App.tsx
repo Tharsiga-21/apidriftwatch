@@ -109,6 +109,23 @@ const nonBreakingChanges = mockChanges.filter(
     { name: "Blast Radius", icon: Network },
     { name: "Risk Analysis", icon: ShieldCheck },
   ];
+  const affectedApps = [
+  {
+    name: "Restaurant Web App",
+    endpoint: "/api/restaurant",
+    risk: "High",
+  },
+  {
+    name: "Mobile Ordering App",
+    endpoint: "/api/restaurant",
+    risk: "Medium",
+  },
+  {
+    name: "Admin Dashboard",
+    endpoint: "/api/restaurant",
+    risk: "Low",
+  },
+];
 
   return (
     <div className="app-container">
@@ -492,8 +509,29 @@ const nonBreakingChanges = mockChanges.filter(
           <strong>Description:</strong> {change.description}
         </p>
       </div>
+      
     ))}
 </div>
+<div className="blast-radius">
+  <h3>API Blast Radius</h3>
+  <p>Applications potentially affected by API changes</p>
+
+  <div className="affected-apps">
+    {affectedApps.map((app) => (
+      <div className="affected-app" key={app.name}>
+        <div>
+          <h4>{app.name}</h4>
+          <p>{app.endpoint}</p>
+        </div>
+
+        <span className={`risk-badge ${app.risk.toLowerCase()}`}>
+          {app.risk} Risk
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+
   </section>
 )}
           <section className="activity-section">

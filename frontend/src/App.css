@@ -3,7 +3,7 @@
 
 :root {
   font-family: 'Inter', sans-serif;
-  color: #e5e7eb;
+  color: #d5dceb;
   background: #090d18;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -695,6 +695,69 @@ button {
   border: 1px solid #334155;
   border-radius: 10px;
   color: #cbd5e1;
+}
+.blast-radius {
+  margin-top: 24px;
+  padding: 22px;
+  background: #151d2b;
+  border: 1px solid #293548;
+  border-radius: 12px;
+}
+
+.blast-radius h3 {
+  margin-bottom: 8px;
+}
+
+.blast-radius > p {
+  color: #94a3b8;
+  margin-bottom: 18px;
+}
+
+.affected-apps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.affected-app {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #293548;
+  border-radius: 8px;
+}
+
+.affected-app h4 {
+  margin-bottom: 5px;
+}
+
+.affected-app p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.risk-badge {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.risk-badge.high {
+  color: #f87171;
+  background: #451f28;
+}
+
+.risk-badge.medium {
+  color: #fbbf24;
+  background: #44351b;
+}
+
+.risk-badge.low {
+  color: #4ade80;
+  background: #183b2b;
 }
 
 .change-details h3 {
