@@ -1,0 +1,21 @@
+openapi: 3.0.0
+info:
+  title: Restaurant API
+  version: "1.0"
+paths:
+  /restaurant:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  restaurant_name:
+                    type: string
+                  delivery_time:
+                    type: string
+                  rating:
+                    type: number
