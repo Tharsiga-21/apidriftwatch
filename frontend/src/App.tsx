@@ -94,7 +94,15 @@ const mockChanges = [
     description: "New optional field added",
   },
 ];
+const totalChanges = mockChanges.length;
 
+const breakingChanges = mockChanges.filter(
+  (change) => change.changeType === "Breaking"
+).length;
+
+const nonBreakingChanges = mockChanges.filter(
+  (change) => change.changeType === "Non-breaking"
+).length;
   const navigation = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "API Comparison", icon: GitCompareArrows },
@@ -405,17 +413,17 @@ const mockChanges = [
 
     <div className="results-summary">
       <div className="result-card">
-        <h3>2</h3>
+        <h3>{totalChanges}</h3>
         <p>Total Changes</p>
       </div>
 
       <div className="result-card">
-        <h3>1</h3>
+        <h3>{breakingChanges}</h3>
         <p>Breaking Changes</p>
       </div>
 
       <div className="result-card">
-        <h3>1</h3>
+        <h3>{nonBreakingChanges}</h3>
         <p>Non-breaking Changes</p>
       </div>
     </div>
