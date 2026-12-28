@@ -126,6 +126,23 @@ const nonBreakingChanges = mockChanges.filter(
     risk: "Low",
   },
 ];
+const regressionTests = [
+  {
+    name: "Restaurant API Response Test",
+    description: "Verify the renamed restaurant field returns the correct value.",
+    priority: "High",
+  },
+  {
+    name: "Restaurant Field Validation",
+    description: "Check that the new name field is present and valid.",
+    priority: "High",
+  },
+  {
+    name: "Rating Field Test",
+    description: "Verify the rating field returns a valid number.",
+    priority: "Medium",
+  },
+];
 
   return (
     <div className="app-container">
@@ -529,6 +546,36 @@ const nonBreakingChanges = mockChanges.filter(
         </span>
       </div>
     ))}
+  </div>
+</div>
+<div className="regression-tests">
+  <h3>Suggested Regression Tests</h3>
+  <p>Recommended tests based on detected API changes</p>
+
+  <div className="regression-table-wrapper">
+    <table className="regression-table">
+      <thead>
+        <tr>
+          <th>Test Case</th>
+          <th>Description</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {regressionTests.map((test) => (
+          <tr key={test.name}>
+            <td>{test.name}</td>
+            <td>{test.description}</td>
+            <td>
+              <span className={`priority-badge ${test.priority.toLowerCase()}`}>
+                {test.priority}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
 </div>
 
