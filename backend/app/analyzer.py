@@ -1,4 +1,3 @@
-# backend/app/analyzer.py
 def _diff_fields(old: dict, new: dict, section: str, changes: list, direction: str):
     """Compare field dicts for one section (request or response) and append changes."""
     for name in old.keys() - new.keys():
@@ -23,6 +22,29 @@ def _diff_fields(old: dict, new: dict, section: str, changes: list, direction: s
             })
 
 
+def _diff_parameters(old: dict, new: dict, changes: list):
+    """Compare query, path and header parameters for one endpoint."""
+    for key in old.keys() - new.keys():
+        severity = "breaking" if old[key]["required"] else "non_breaking"
+        changes.append({"type": "parameter_removed", "section": "parameter", "field": key, "severity": severity})
+
+    for key in new.keys() - old.keys():
+        severity = "breaking" if new[key]["required"] else "non_breaking"
+        changes.append({"type": "parameter_added", "section": "parameter", "field": key, "severity": severity})
+
+    for key in old.keys() & new.keys():
+        if old[key]["type"] != new[key]["type"]:
+            changes.append({
+                "type": "parameter_type_changed", "section": "parameter", "field": key,
+                "from": old[key]["type"], "to": new[key]["type"], "severity": "breaking",
+            })
+        if not old[key]["required"] and new[key]["required"]:
+            changes.append({
+                "type": "parameter_became_required", "section": "parameter", "field": key,
+                "severity": "breaking",
+            })
+
+
 def compare_operations(old_ops: dict, new_ops: dict) -> dict:
     old_keys, new_keys = set(old_ops), set(new_ops)
     result = {
@@ -34,6 +56,7 @@ def compare_operations(old_ops: dict, new_ops: dict) -> dict:
     for key in sorted(old_keys & new_keys):
         old, new = old_ops[key], new_ops[key]
         changes = []
+        _diff_parameters(old["parameters"], new["parameters"], changes)
         _diff_fields(old["request_fields"], new["request_fields"], "request", changes, "request")
         _diff_fields(old["response_fields"], new["response_fields"], "response", changes, "response")
         if changes:
