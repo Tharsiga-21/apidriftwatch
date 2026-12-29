@@ -1,8 +1,22 @@
-# Apps that read from the API. Each app lists the fields it uses per endpoint.
+import json
+
+# Used only when no dependency file is uploaded.
 SAMPLE_DEPENDENCIES = [
     {"app": "Food Ordering App", "uses": {"GET /restaurant": ["delivery_time", "restaurant_name"]}},
     {"app": "Review App", "uses": {"GET /restaurant": ["name", "rating"]}},
 ]
+
+
+def load_dependencies(content: bytes) -> list:
+    """Read an uploaded dependency file and return the list of apps."""
+    data = json.loads(content.decode("utf-8"))
+    apps = data.get("apps") if isinstance(data, dict) else data
+    if not isinstance(apps, list):
+        raise ValueError("Dependency file must contain a list of apps under 'apps'.")
+    for app in apps:
+        if not isinstance(app, dict) or "app" not in app or "uses" not in app:
+            raise ValueError("Each app needs 'app' and 'uses' fields.")
+    return apps
 
 
 def analyze_impact(comparison: dict, dependencies: list | None = None) -> dict:
