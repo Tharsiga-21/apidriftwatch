@@ -4,6 +4,7 @@ from app.analyzer import compare_operations
 from app.impact_analyzer import analyze_impact, load_dependencies
 from app.risk_scorer import calculate_risk
 from app.test_generator import suggest_tests
+from app.intelligence import build_intelligence
 
 app = FastAPI(title="API DriftWatch")
 
@@ -52,9 +53,11 @@ async def impact(
 
     comparison = compare_operations(extract_operations(old), extract_operations(new))
     impact_result = analyze_impact(comparison, deps)
+    risk = calculate_risk(comparison, impact_result)
     return {
         "comparison": comparison,
         "impact": impact_result,
-        "risk": calculate_risk(comparison, impact_result),
+        "risk": risk,
         "tests": suggest_tests(comparison),
+        "intelligence": build_intelligence(comparison, impact_result, risk),
     }
