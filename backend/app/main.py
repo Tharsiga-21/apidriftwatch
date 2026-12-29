@@ -1,7 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from app.parser import load_specification, extract_operations
 from app.analyzer import compare_operations
-from app.impact_analyzer import analyze_impact
+from app.impact_analyzer import analyze_impact, load_dependencies
 from app.risk_scorer import calculate_risk
 from app.test_generator import suggest_tests
 
@@ -36,10 +36,22 @@ async def compare(old_spec: UploadFile = File(...), new_spec: UploadFile = File(
 
 
 @app.post("/api/impact")
-async def impact(old_spec: UploadFile = File(...), new_spec: UploadFile = File(...)):
+async def impact(
+    old_spec: UploadFile = File(...),
+    new_spec: UploadFile = File(...),
+    dependencies: UploadFile | None = File(None),
+):
     old, new = await _load_pair(old_spec, new_spec)
+
+    deps = None  # None means use the sample dependencies
+    if dependencies is not None:
+        try:
+            deps = load_dependencies(await dependencies.read())
+        except (ValueError, UnicodeDecodeError) as e:
+            raise HTTPException(status_code=400, detail=f"Dependency file error: {e}")
+
     comparison = compare_operations(extract_operations(old), extract_operations(new))
-    impact_result = analyze_impact(comparison)
+    impact_result = analyze_impact(comparison, deps)
     return {
         "comparison": comparison,
         "impact": impact_result,
