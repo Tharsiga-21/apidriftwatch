@@ -47,17 +47,6 @@ flowchart LR
 
 ---
 
-## 📊 Developer stats
-
-<div align="center">
-
-![Stats](https://github-readme-stats.vercel.app/api?username=Tharsiga-21&show_icons=true&title_color=F59E0B&icon_color=F59E0B&text_color=E7E5E4&bg_color=1C1917&border_color=F59E0B)
-![Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=Tharsiga-21&layout=compact&title_color=F59E0B&text_color=E7E5E4&bg_color=1C1917&border_color=F59E0B)
-
-</div>
-
----
-
 ## 🛠️ Built with
 
 <div align="center">
@@ -176,7 +165,7 @@ apidriftwatch/
 | Role | Name |
 | --- | --- |
 | Backend | Tharsiga-21 |
-| Frontend | [teammate's name] |
+| Frontend | Saishrruthi |
 
 ---
 
