@@ -1,0 +1,523 @@
+
+import { useState } from "react";
+import YAML from "yaml";
+import {
+  Activity,
+  LayoutDashboard,
+  GitCompareArrows,
+  Network,
+  ShieldCheck,
+  Settings,
+  Bell,
+  Search,
+  Upload,
+  FileJson,
+  ArrowUpRight,
+  ChevronDown,
+  CircleHelp,
+  Menu,
+  X,
+} from "lucide-react";
+import "./App.css";
+
+function App() {
+  const [activePage, setActivePage] = useState("Overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [oldFile, setOldFile] = useState<File | null>(null);
+  const [newFile, setNewFile] = useState<File | null>(null);
+  const [oldError, setOldError] = useState("");
+  const [newError, setNewError] = useState("");
+  const [isComparing, setIsComparing] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const [selectedChange, setSelectedChange] = useState("restaurant");
+  const validateFile = async (file: File): Promise<string> => {
+  const allowedExtensions = [".json", ".yaml", ".yml"];
+
+  const extension = file.name
+    .slice(file.name.lastIndexOf("."))
+    .toLowerCase();
+
+  if (!allowedExtensions.includes(extension)) {
+    return "Only JSON and YAML files are allowed.";
+  }
+
+  if (file.size === 0) {
+    return "File is empty.";
+  }
+
+  try {
+    const content = await file.text();
+
+    if (extension === ".json") {
+      JSON.parse(content);
+    } else {
+      const parsed = YAML.parse(content);
+
+      if (parsed === null || parsed === undefined) {
+        return "YAML file is empty.";
+      }
+    }
+  } catch {
+    return extension === ".json"
+      ? "Invalid JSON file."
+      : "Invalid YAML file.";
+  }
+
+  return "";
+};
+const handleCompare = () => {
+  if (!oldFile || !newFile) {
+    alert("Please upload both API specifications.");
+    return;
+  }
+
+  setIsComparing(true);
+
+  setTimeout(() => {
+  setIsComparing(false);
+  setShowResults(true);
+}, 2000);
+};
+const mockChanges = [
+  {
+    field: "restaurant",
+    oldValue: "restaurant",
+    newValue: "name",
+    changeType: "Breaking",
+    description: "API field renamed",
+  },
+  {
+    field: "rating",
+    oldValue: "Not available",
+    newValue: "number",
+    changeType: "Non-breaking",
+    description: "New optional field added",
+  },
+];
+
+  const navigation = [
+    { name: "Overview", icon: LayoutDashboard },
+    { name: "API Comparison", icon: GitCompareArrows },
+    { name: "Blast Radius", icon: Network },
+    { name: "Risk Analysis", icon: ShieldCheck },
+  ];
+
+  return (
+    <div className="app-container">
+
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+        <div className="brand">
+          <div className="brand-icon">
+            <Activity size={23} />
+          </div>
+          <div>
+            <h2>API DriftWatch</h2>
+            <span>API CHANGE INTELLIGENCE</span>
+          </div>
+          <button
+            className="mobile-close"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="workspace-label">WORKSPACE</div>
+
+        <nav className="navigation">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.name}
+                className={`nav-item ${
+                  activePage === item.name ? "active" : ""
+                }`}
+                onClick={() => {
+                  setActivePage(item.name);
+                  setSidebarOpen(false);
+                }}
+              >
+                <Icon size={19} />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <button className="nav-item">
+            <Settings size={19} />
+            <span>Settings</span>
+          </button>
+          <button className="nav-item">
+            <CircleHelp size={19} />
+            <span>Help & Support</span>
+          </button>
+
+          <div className="profile">
+            <div className="avatar">AD</div>
+            <div>
+              <strong>Admin User</strong>
+              <span>Project Workspace</span>
+            </div>
+            <ChevronDown size={16} />
+          </div>
+        </div>
+      </aside>
+
+      <main className="main-content">
+
+        <header className="topbar">
+          <button
+            className="mobile-menu"
+            onClick={() => setSidebarOpen(true)}
+          >
+            <Menu size={22} />
+          </button>
+
+          <div className="breadcrumb">
+            Workspace <span>/</span> {activePage}
+          </div>
+
+          <div className="topbar-actions">
+            <button className="icon-button">
+              <Search size={19} />
+            </button>
+            <button className="icon-button">
+              <Bell size={19} />
+              <span className="notification-dot"></span>
+            </button>
+            <div className="topbar-avatar">AD</div>
+          </div>
+        </header>
+
+        <div className="page-content">
+
+          <section className="welcome-section">
+            <div>
+              <div className="eyebrow">
+                <span className="status-dot"></span>
+                API MONITORING WORKSPACE
+              </div>
+
+              <h1>{activePage}</h1>
+
+              <p>
+                Monitor API changes, detect breaking modifications,
+                and understand their impact across your applications.
+              </p>
+            </div>
+
+            <button
+              className="primary-button"
+              onClick={() => setActivePage("API Comparison")}
+            >
+              <GitCompareArrows size={18} />
+              Compare APIs
+            </button>
+          </section>
+
+          <section className="stats-grid">
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Total Comparisons</span>
+                <GitCompareArrows size={19} />
+              </div>
+              <h2>—</h2>
+              <p>Comparisons will appear here</p>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Breaking Changes</span>
+                <ShieldCheck size={19} />
+              </div>
+              <h2>—</h2>
+              <p>Awaiting API analysis</p>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Affected Applications</span>
+                <Network size={19} />
+              </div>
+              <h2>—</h2>
+              <p>Awaiting impact analysis</p>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>API Health</span>
+                <Activity size={19} />
+              </div>
+              <h2>—</h2>
+              <p>No analysis available yet</p>
+            </div>
+
+          </section>
+
+          <section className="comparison-section">
+
+            <div className="section-heading">
+              <div>
+                <h2>API Comparison Workspace</h2>
+                <p>
+                  Upload two API specifications to identify changes.
+                </p>
+              </div>
+
+              <span className="version-label">
+                OPENAPI / SWAGGER
+              </span>
+            </div>
+
+            <div className="upload-grid">
+
+              <div className="upload-card">
+                <div className="upload-card-heading">
+                  <div className="file-icon">
+                    <FileJson size={22} />
+                  </div>
+                  <div>
+                    <h3>Old API Specification</h3>
+                    <span>Previous version</span>
+                  </div>
+                </div>
+
+                
+<label className="upload-area">
+  <Upload size={27} />
+  <strong>Upload old API</strong>
+  <span>Select your previous API specification</span>
+
+  <input
+    type="file"
+    accept=".json,.yaml,.yml"
+    onChange={async (e) => {
+  const file = e.target.files?.[0];
+
+  setOldFile(null);
+  setOldError("");
+
+  if (!file) return;
+
+  const error = await validateFile(file);
+
+  if (error) {
+    setOldError(error);
+    return;
+  }
+
+  setOldFile(file);
+}}
+  />
+
+  {oldFile && (
+    <span className="selected-file">
+      Selected: {oldFile.name}
+    </span>
+  )}
+</label>
+{oldError && (
+  <p className="upload-error">{oldError}</p>
+)}
+
+              </div>
+
+              <div className="upload-card">
+                <div className="upload-card-heading">
+                  <div className="file-icon new-file">
+                    <FileJson size={22} />
+                  </div>
+                  <div>
+                    <h3>New API Specification</h3>
+                    <span>Updated version</span>
+                  </div>
+                </div>
+
+                
+<label className="upload-area">
+  <Upload size={27} />
+  <strong>Upload new API</strong>
+  <span>Select your updated API specification</span>
+
+  <input
+    type="file"
+    accept=".json,.yaml,.yml"
+   onChange={async (e) => {
+  const file = e.target.files?.[0];
+
+  setNewFile(null);
+  setNewError("");
+
+  if (!file) return;
+
+  const error = await validateFile(file);
+
+  if (error) {
+    setNewError(error);
+    return;
+  }
+
+  setNewFile(file);
+}}
+  />
+
+  {newFile && (
+    <span className="selected-file">
+      Selected: {newFile.name}
+    </span>
+  )}
+</label>
+{newError && (
+  <p className="upload-error">{newError}</p>
+)}
+
+              </div>
+
+            </div>
+
+            <div className="comparison-footer">
+              <span>Supported formats: JSON, YAML</span>
+              <button
+  className="compare-button"
+  onClick={handleCompare}
+  disabled={isComparing}
+>
+  <GitCompareArrows size={17} />
+  {isComparing ? "Comparing..." : "Compare Specifications"}
+</button>
+            </div>
+
+          </section>
+{showResults && (
+  <section className="results-section">
+    <div className="section-heading">
+      <div>
+        <h2>API Comparison Results</h2>
+        <p>Summary of detected API changes</p>
+      </div>
+      <span className="version-label">COMPLETED</span>
+    </div>
+
+    <div className="results-summary">
+      <div className="result-card">
+        <h3>2</h3>
+        <p>Total Changes</p>
+      </div>
+
+      <div className="result-card">
+        <h3>1</h3>
+        <p>Breaking Changes</p>
+      </div>
+
+      <div className="result-card">
+        <h3>1</h3>
+        <p>Non-breaking Changes</p>
+      </div>
+    </div>
+
+    <div className="changes-table">
+      <h3>Detected Changes</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Old API</th>
+            <th>New API</th>
+            <th>Change Type</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {mockChanges.map((change, index) => (
+            <tr
+  key={index}
+  onClick={() => setSelectedChange(change.field)}
+  style={{ cursor: "pointer" }}
+>
+              <td>{change.field}</td>
+              <td>{change.oldValue}</td>
+              <td>{change.newValue}</td>
+              <td>
+                <span className={
+                  change.changeType === "Breaking"
+                    ? "breaking-badge"
+                    : "nonbreaking-badge"
+                }>
+                  {change.changeType}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div className="change-details">
+  <h3>API Change Details</h3>
+
+  {mockChanges
+    .filter((change) => change.field === selectedChange)
+    .map((change) => (
+      <div key={change.field}>
+        <p>
+          <strong>Changed Field:</strong> {change.field}
+        </p>
+
+        <p>
+          <strong>Old API:</strong> {change.oldValue}
+        </p>
+
+        <p>
+          <strong>New API:</strong> {change.newValue}
+        </p>
+
+        <p>
+          <strong>Change Type:</strong> {change.changeType}
+        </p>
+
+        <p>
+          <strong>Description:</strong> {change.description}
+        </p>
+      </div>
+    ))}
+</div>
+  </section>
+)}
+          <section className="activity-section">
+            <div className="section-heading">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Your API comparison history will appear here.</p>
+              </div>
+              <ArrowUpRight size={19} />
+            </div>
+
+            <div className="empty-state">
+              <div className="empty-icon">
+                <Activity size={27} />
+              </div>
+              <h3>No comparison activity yet</h3>
+              <p>
+                Upload your first pair of API specifications
+                to start monitoring changes.
+              </p>
+            </div>
+          </section>
+
+          <footer className="footer">
+            <span>API DriftWatch © 2026</span>
+            <span>API Change Intelligence Platform</span>
+          </footer>
+
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default App;
