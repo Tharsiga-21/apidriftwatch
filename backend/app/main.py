@@ -1,7 +1,9 @@
-# backend/app/main.py
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from app.parser import load_specification, extract_operations
 from app.analyzer import compare_operations
+from app.impact_analyzer import analyze_impact
+from app.risk_scorer import calculate_risk
+from app.test_generator import suggest_tests
 
 app = FastAPI(title="API DriftWatch")
 
@@ -16,14 +18,31 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/api/compare")
-async def compare(old_spec: UploadFile = File(...), new_spec: UploadFile = File(...)):
+async def _load_pair(old_spec: UploadFile, new_spec: UploadFile):
     try:
         old = load_specification(await old_spec.read(), old_spec.filename)
         new = load_specification(await new_spec.read(), new_spec.filename)
     except (ValueError, UnicodeDecodeError) as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:  # malformed JSON/YAML
+    except Exception as e:
         raise HTTPException(status_code=400, detail=f"Could not parse file: {e}")
+    return old, new
 
+
+@app.post("/api/compare")
+async def compare(old_spec: UploadFile = File(...), new_spec: UploadFile = File(...)):
+    old, new = await _load_pair(old_spec, new_spec)
     return compare_operations(extract_operations(old), extract_operations(new))
+
+
+@app.post("/api/impact")
+async def impact(old_spec: UploadFile = File(...), new_spec: UploadFile = File(...)):
+    old, new = await _load_pair(old_spec, new_spec)
+    comparison = compare_operations(extract_operations(old), extract_operations(new))
+    impact_result = analyze_impact(comparison)
+    return {
+        "comparison": comparison,
+        "impact": impact_result,
+        "risk": calculate_risk(comparison, impact_result),
+        "tests": suggest_tests(comparison),
+    }
