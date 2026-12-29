@@ -1,12 +1,33 @@
 def _diff_fields(old: dict, new: dict, section: str, changes: list, direction: str):
     """Compare field dicts for one section (request or response) and append changes."""
-    for name in old.keys() - new.keys():
+    removed = sorted(old.keys() - new.keys())
+    added = sorted(new.keys() - old.keys())
+    renamed_from, renamed_to = set(), set()
+
+    # A rename is only a guess, so pair fields only when exactly one field of
+    # that type was removed and exactly one was added.
+    for field_type in sorted({old[r]["type"] for r in removed}):
+        rem = [r for r in removed if old[r]["type"] == field_type]
+        add = [a for a in added if new[a]["type"] == field_type]
+        if len(rem) == 1 and len(add) == 1:
+            renamed_from.add(rem[0])
+            renamed_to.add(add[0])
+            changes.append({
+                "type": "possible_rename", "section": section,
+                "field": rem[0], "to": add[0], "severity": "breaking",
+            })
+
+    for name in removed:
+        if name in renamed_from:
+            continue
         severity = "breaking"
         if direction == "request" and not old[name]["required"]:
             severity = "non_breaking"  # removing an optional request field is safe
         changes.append({"type": "field_removed", "section": section, "field": name, "severity": severity})
 
-    for name in new.keys() - old.keys():
+    for name in added:
+        if name in renamed_to:
+            continue
         severity = "breaking" if (direction == "request" and new[name]["required"]) else "non_breaking"
         changes.append({"type": "field_added", "section": section, "field": name, "severity": severity})
 
