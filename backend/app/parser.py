@@ -30,14 +30,31 @@ def resolve_ref(node, spec):
     return node if isinstance(node, dict) else {}
 
 
-def extract_schema_fields(schema, spec) -> dict:
-    """Return {field_name: {"type": ..., "required": bool}} for an object schema."""
+def extract_schema_fields(schema, spec, prefix="", depth=0, max_depth=5) -> dict:
+    """Return {field_name: {"type": ..., "required": bool}} for an object schema.
+
+    Nested objects are flattened with dotted names, such as 'address.city'.
+    Array items are shown as 'tags[].name'. Recursion stops at max_depth.
+    """
     schema = resolve_ref(schema, spec)
     fields = {}
     required = set(schema.get("required", []))
     for name, prop in schema.get("properties", {}).items():
+        full_name = f"{prefix}{name}"
         prop = resolve_ref(prop, spec)
-        fields[name] = {"type": prop.get("type", "unknown"), "required": name in required}
+        field_type = prop.get("type", "unknown")
+        fields[full_name] = {"type": field_type, "required": name in required}
+
+        if depth >= max_depth:
+            continue
+        if field_type == "object" and "properties" in prop:
+            fields.update(extract_schema_fields(
+                prop, spec, prefix=f"{full_name}.", depth=depth + 1, max_depth=max_depth))
+        elif field_type == "array":
+            items = resolve_ref(prop.get("items", {}), spec)
+            if "properties" in items:
+                fields.update(extract_schema_fields(
+                    items, spec, prefix=f"{full_name}[].", depth=depth + 1, max_depth=max_depth))
     return fields
 
 
