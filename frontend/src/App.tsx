@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Settings,
   Bell,
-  Search,
   Upload,
   FileJson,
   ArrowUpRight,
