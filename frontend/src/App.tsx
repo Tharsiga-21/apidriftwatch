@@ -23,6 +23,7 @@ import "./App.css";
 import { runImpactAnalysis } from "./services/api";
 import IntroSplash from "./components/IntroSplash";
 import { flushSync } from "react-dom";
+import ApiRadar from "./components/ApiRadar";
 
 // Converts one change from the backend into a row for the table.
 function describeChange(change: any) {
@@ -987,6 +988,11 @@ function App() {
                 </div>
 
                 {apiError && <p className="upload-error">{apiError}</p>}
+                <ApiRadar
+                  active={isComparing}
+                  completed={showResults && !!apiResult}
+                  changesDetected={totalChanges}
+                />
 
                 {isComparing && (
                   <p className="selected-file">
