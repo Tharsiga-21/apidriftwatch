@@ -30,6 +30,14 @@ def resolve_ref(node, spec):
     return node if isinstance(node, dict) else {}
 
 
+def unwrap_array(schema, spec) -> dict:
+    """For array responses such as a list of restaurants, use the item schema."""
+    schema = resolve_ref(schema, spec)
+    if schema.get("type") == "array":
+        return resolve_ref(schema.get("items", {}), spec)
+    return schema
+
+
 def extract_schema_fields(schema, spec, prefix="", depth=0, max_depth=5) -> dict:
     """Return {field_name: {"type": ..., "required": bool}} for an object schema.
 
@@ -79,13 +87,15 @@ def extract_operations(spec: dict) -> dict:
             body = resolve_ref(op.get("requestBody", {}), spec)
             json_body = body.get("content", {}).get("application/json", {})
             if json_body.get("schema"):
-                request_fields = extract_schema_fields(json_body["schema"], spec)
+                request_fields = extract_schema_fields(
+                    unwrap_array(json_body["schema"], spec), spec)
 
             response_fields = {}
             ok = resolve_ref(op.get("responses", {}).get("200", {}), spec)
             json_resp = ok.get("content", {}).get("application/json", {})
             if json_resp.get("schema"):
-                response_fields = extract_schema_fields(json_resp["schema"], spec)
+                response_fields = extract_schema_fields(
+                    unwrap_array(json_resp["schema"], spec), spec)
 
             operations[key] = {
                 "parameters": parameters,
