@@ -19,6 +19,31 @@ import {
   X,
 } from "lucide-react";
 import "./App.css";
+import { runImpactAnalysis } from "./services/api";
+
+// Converts one change from the backend into a row for the table.
+function describeChange(change: any) {
+  let oldValue = change.from ?? "";
+  let newValue = change.to ?? "";
+
+  if (change.type.endsWith("_removed")) {
+    oldValue = change.field;
+    newValue = "Removed";
+  } else if (change.type.endsWith("_added")) {
+    oldValue = "Not available";
+    newValue = change.field;
+  } else if (change.type === "possible_rename") {
+    oldValue = change.field;
+    newValue = change.to;
+  }
+
+  return {
+    field: change.field,
+    oldValue,
+    newValue,
+    changeType: change.severity === "breaking" ? "Breaking" : "Non-breaking",
+  };
+}
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
@@ -36,7 +61,12 @@ function App() {
   const [newError, setNewError] = useState("");
   const [isComparing, setIsComparing] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const [selectedChange, setSelectedChange] = useState("restaurant");
+  const [selectedChange, setSelectedChange] = useState("");
+  const [apiResult, setApiResult] = useState<any>(null);
+  const [apiError, setApiError] = useState("");
+  const [depsFile, setDepsFile] = useState<File | null>(null);
+  const [depsError, setDepsError] = useState("");
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const validateFile = async (file: File): Promise<string> => {
     const allowedExtensions = [".json", ".yaml", ".yml"];
@@ -74,116 +104,108 @@ function App() {
     return "";
   };
 
-  const handleCompare = () => {
+  const handleCompare = async () => {
     if (!oldFile || !newFile) {
       alert("Please upload both API specifications.");
       return;
     }
 
     setIsComparing(true);
+    setApiError("");
 
-    setTimeout(() => {
-      setIsComparing(false);
+    try {
+      const result = await runImpactAnalysis(oldFile, newFile, depsFile ?? undefined);
+      setApiResult(result);
+      setSelectedChange(
+        result.comparison.modified_endpoints[0]?.changes[0]?.field ??
+          result.comparison.removed_endpoints[0] ??
+          result.comparison.added_endpoints[0] ??
+          ""
+      );
       setShowResults(true);
-    }, 2000);
+    } catch (e) {
+      setApiError(e instanceof Error ? e.message : "Something went wrong");
+      setShowResults(false);
+    } finally {
+      setIsComparing(false);
+    }
   };
 
-  const mockChanges = [
-    {
-      field: "restaurant",
-      oldValue: "restaurant",
-      newValue: "name",
-      changeType: "Breaking",
-      description: "API field renamed",
-    },
-    {
-      field: "rating",
-      oldValue: "Not available",
-      newValue: "number",
-      changeType: "Non-breaking",
-      description: "New optional field added",
-    },
-  ];
+  // Everything below comes from the backend response.
+  const findings: any[] = apiResult?.intelligence?.findings ?? [];
 
-  const mockIntelligence = {
-    headline: "1 breaking change detected",
-    release_recommendation:
-      "Do not release until affected applications are updated",
-    findings: [
-      {
-        endpoint: "/api/restaurant",
-        severity: "breaking",
-        title: "Possible field rename",
-        explanation:
-          "The 'restaurant' field appears to have been renamed to 'name'. Consumers that read 'restaurant' may no longer get a value.",
-        recommended_actions: [
-          "Confirm the rename is intended, then update consumers to read 'name'.",
-        ],
-        affected_apps: [
-          "Restaurant Web App",
-          "Mobile Ordering App",
-        ],
-      },
-    ],
-    general_actions: [
-      "Check all dependent applications listed for each breaking change.",
-      "Run regression tests before deployment.",
-    ],
-  };
+  // Same order as the backend builds its findings: removed endpoints,
+  // added endpoints, then each changed field.
+  const apiChanges: any[] = apiResult
+    ? [
+        ...apiResult.comparison.removed_endpoints.map((endpoint: string) => ({
+          type: "endpoint_removed",
+          field: endpoint,
+          severity: "breaking",
+        })),
+        ...apiResult.comparison.added_endpoints.map((endpoint: string) => ({
+          type: "endpoint_added",
+          field: endpoint,
+          severity: "non_breaking",
+        })),
+        ...apiResult.comparison.modified_endpoints.flatMap(
+          (item: any) => item.changes
+        ),
+      ]
+    : [];
 
-  const totalChanges = mockChanges.length;
+  const changeRows = apiChanges.map((change, index) => ({
+    ...describeChange(change),
+    description: findings[index]?.explanation ?? "",
+  }));
 
-  const breakingChanges = mockChanges.filter(
+  const totalChanges = changeRows.length;
+
+  const breakingChanges = changeRows.filter(
     (change) => change.changeType === "Breaking"
   ).length;
 
-  const nonBreakingChanges = mockChanges.filter(
+  const nonBreakingChanges = changeRows.filter(
     (change) => change.changeType === "Non-breaking"
   ).length;
+
+  const riskLevel: string = apiResult?.risk?.level ?? "low";
+  const riskLabel = riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1);
+
+  const intelligence = apiResult?.intelligence ?? {
+    headline: "No analysis yet",
+    release_recommendation: "Run a comparison first",
+    findings: [],
+    general_actions: [],
+  };
+
+  const affectedApps = (() => {
+    const seen = new Map<string, { name: string; endpoint: string; risk: string }>();
+    for (const item of apiResult?.impact?.affected_apps ?? []) {
+      if (!seen.has(item.app)) {
+        seen.set(item.app, {
+          name: item.app,
+          endpoint: item.endpoint,
+          risk: riskLabel,
+        });
+      }
+    }
+    return Array.from(seen.values());
+  })();
+
+  const regressionTests = (apiResult?.tests ?? []).map((test: any) => {
+    const row = changeRows.find((change) => change.field === test.field);
+    return {
+      name: test.field ? `${test.endpoint} · ${test.field}` : test.endpoint,
+      description: test.test,
+      priority: row?.changeType === "Breaking" ? "High" : "Medium",
+    };
+  });
 
   const navigation = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "API Comparison", icon: GitCompareArrows },
-    { name: "Blast Radius", icon: Network },
-    { name: "Risk Analysis", icon: ShieldCheck },
     { name: "AI Intelligence", icon: BrainCircuit },
-  ];
-
-  const affectedApps = [
-    {
-      name: "Restaurant Web App",
-      endpoint: "/api/restaurant",
-      risk: "High",
-    },
-    {
-      name: "Mobile Ordering App",
-      endpoint: "/api/restaurant",
-      risk: "Medium",
-    },
-    {
-      name: "Admin Dashboard",
-      endpoint: "/api/restaurant",
-      risk: "Low",
-    },
-  ];
-
-  const regressionTests = [
-    {
-      name: "Restaurant API Response Test",
-      description:
-        "Verify the renamed restaurant field returns the correct value.",
-      priority: "High",
-    },
-    {
-      name: "Restaurant Field Validation",
-      description: "Check that the new name field is present and valid.",
-      priority: "High",
-    },
-    {
-      name: "Rating Field Test",
-      description: "Verify the rating field returns a valid number.",
-      priority: "Medium",
-    },
   ];
 
   return (
@@ -304,8 +326,6 @@ function App() {
                 >
                   Account Settings
                 </button>
-
-                 
               </div>
             )}
           </div>
@@ -326,14 +346,37 @@ function App() {
           </div>
 
           <div className="topbar-actions">
-            <button className="icon-button">
-              <Search size={19} />
-            </button>
+            <div style={{ position: "relative" }}>
+              <button
+                className="icon-button"
+                onClick={() => setShowNotifications(!showNotifications)}
+                title="Notifications"
+              >
+                <Bell size={19} />
+                {apiResult && breakingChanges > 0 && (
+                  <span className="notification-dot"></span>
+                )}
+              </button>
 
-            <button className="icon-button">
-              <Bell size={19} />
-              <span className="notification-dot"></span>
-            </button>
+              {showNotifications && (
+                <div
+                  className="profile-dropdown"
+                  style={{ right: 0, left: "auto", minWidth: 260 }}
+                >
+                  {!apiResult && <p>No notifications yet.</p>}
+                  {apiResult && breakingChanges > 0 && (
+                    <p>
+                      {breakingChanges} breaking change
+                      {breakingChanges === 1 ? "" : "s"} in the last
+                      comparison.
+                    </p>
+                  )}
+                  {apiResult && breakingChanges === 0 && (
+                    <p>No breaking changes in the last comparison.</p>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="topbar-avatar">AD</div>
           </div>
@@ -348,18 +391,18 @@ function App() {
 
               <div className="intelligence-card">
                 <h2>Intelligence Overview</h2>
-                <h3>{mockIntelligence.headline}</h3>
+                <h3>{intelligence.headline}</h3>
               </div>
 
               <div className="intelligence-card">
                 <h2>Release Recommendation</h2>
-                <p>{mockIntelligence.release_recommendation}</p>
+                <p>{intelligence.release_recommendation}</p>
               </div>
 
               <div className="intelligence-card">
                 <h2>Detected Findings</h2>
 
-                {mockIntelligence.findings.map((finding, index) => (
+                {intelligence.findings.map((finding: any, index: number) => (
                   <div key={index} className="finding-item">
                     <h3>{finding.title}</h3>
 
@@ -376,7 +419,7 @@ function App() {
                     <h4>Recommended Actions</h4>
                     <ul>
                       {finding.recommended_actions.map(
-                        (action, actionIndex) => (
+                        (action: string, actionIndex: number) => (
                           <li key={actionIndex}>{action}</li>
                         )
                       )}
@@ -384,9 +427,11 @@ function App() {
 
                     <h4>Affected Applications</h4>
                     <ul>
-                      {finding.affected_apps.map((app, appIndex) => (
-                        <li key={appIndex}>{app}</li>
-                      ))}
+                      {finding.affected_apps.map(
+                        (app: string, appIndex: number) => (
+                          <li key={appIndex}>{app}</li>
+                        )
+                      )}
                     </ul>
                   </div>
                 ))}
@@ -395,8 +440,8 @@ function App() {
               <div className="intelligence-card">
                 <h2>General Recommendations</h2>
                 <ul>
-                  {mockIntelligence.general_actions.map(
-                    (action, index) => (
+                  {intelligence.general_actions.map(
+                    (action: string, index: number) => (
                       <li key={index}>{action}</li>
                     )
                   )}
@@ -661,7 +706,7 @@ function App() {
                     <span>Total Comparisons</span>
                     <GitCompareArrows size={19} />
                   </div>
-                  <h2>—</h2>
+                  <h2>{apiResult ? 1 : "—"}</h2>
                   <p>Comparisons will appear here</p>
                 </div>
 
@@ -670,7 +715,7 @@ function App() {
                     <span>Breaking Changes</span>
                     <ShieldCheck size={19} />
                   </div>
-                  <h2>—</h2>
+                  <h2>{apiResult ? breakingChanges : "—"}</h2>
                   <p>Awaiting API analysis</p>
                 </div>
 
@@ -679,7 +724,7 @@ function App() {
                     <span>Affected Applications</span>
                     <Network size={19} />
                   </div>
-                  <h2>—</h2>
+                  <h2>{apiResult ? affectedApps.length : "—"}</h2>
                   <p>Awaiting impact analysis</p>
                 </div>
 
@@ -688,7 +733,7 @@ function App() {
                     <span>API Health</span>
                     <Activity size={19} />
                   </div>
-                  <h2>—</h2>
+                  <h2>{apiResult ? riskLabel : "—"}</h2>
                   <p>No analysis available yet</p>
                 </div>
               </section>
@@ -815,6 +860,56 @@ function App() {
                   </div>
                 </div>
 
+                                <div className="upload-card dependencies-card">
+                  <div className="upload-card-heading">
+                    <div className="file-icon">
+                      <FileJson size={22} />
+                    </div>
+
+                    <div>
+                      <h3>Dependencies (optional)</h3>
+                      <span>Applications that use this API</span>
+                    </div>
+                  </div>
+
+                  <label className="upload-area">
+                    <Upload size={27} />
+                    <strong>Upload dependency file</strong>
+                    <span>JSON listing each app and the fields it reads</span>
+
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+
+                        setDepsFile(null);
+                        setDepsError("");
+
+                        if (!file) return;
+
+                        const error = await validateFile(file);
+
+                        if (error) {
+                          setDepsError(error);
+                          return;
+                        }
+
+                        setDepsFile(file);
+                      }}
+                    />
+
+                    {depsFile && (
+                      <span className="selected-file">
+                        Selected: {depsFile.name}
+                      </span>
+                    )}
+                  </label>
+
+                  {depsError && (
+                    <p className="upload-error">{depsError}</p>
+                  )}
+                </div>
                 <div className="comparison-footer">
                   <span>Supported formats: JSON, YAML</span>
 
@@ -835,9 +930,11 @@ function App() {
                     )}
                   </button>
                 </div>
+
+                {apiError && <p className="upload-error">{apiError}</p>}
               </section>
 
-              {showResults && (
+              {showResults && apiResult && (
                 <section className="results-section">
                   <div className="section-heading">
                     <div>
@@ -879,7 +976,7 @@ function App() {
                       </thead>
 
                       <tbody>
-                        {mockChanges.map((change, index) => (
+                        {changeRows.map((change, index) => (
                           <tr
                             key={index}
                             onClick={() =>
@@ -910,14 +1007,12 @@ function App() {
                   <div className="change-details">
                     <h3>API Change Details</h3>
 
-                    {mockChanges
-                      .filter(
-                        (change) => change.field === selectedChange
-                      )
-                      .map((change) => (
+                    {changeRows
+                      .filter((change) => change.field === selectedChange)
+                      .map((change, index) => (
                         <div
                           className="change-details-content"
-                          key={change.field}
+                          key={index}
                         >
                           <div className="detail-row">
                             <span>Changed Field</span>
@@ -958,6 +1053,10 @@ function App() {
                     </p>
 
                     <div className="affected-apps">
+                      {affectedApps.length === 0 && (
+                        <p>No affected applications found.</p>
+                      )}
+
                       {affectedApps.map((app) => (
                         <div className="affected-app" key={app.name}>
                           <div>
@@ -992,8 +1091,8 @@ function App() {
                         </thead>
 
                         <tbody>
-                          {regressionTests.map((test) => (
-                            <tr key={test.name}>
+                          {regressionTests.map((test: any, index: number) => (
+                            <tr key={index}>
                               <td>{test.name}</td>
                               <td>{test.description}</td>
                               <td>

@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {
+      "app": "Restaurant Web App",
+      "uses": {"GET /restaurants": ["restaurant_name", "rating"]}
+    },
+    {
+      "app": "Mobile Ordering App",
+      "uses": {"GET /restaurants": ["name", "cuisine"]}
+    }
+  ]
+}
