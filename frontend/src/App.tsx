@@ -23,8 +23,13 @@ import "./App.css";
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [oldFile, setOldFile] = useState<File | null>(null);
+  const [breakingAlerts, setBreakingAlerts] = useState(true);
+const [comparisonAlerts, setComparisonAlerts] = useState(true);
+const [weeklySummary, setWeeklySummary] = useState(false);
+const [workspaceName, setWorkspaceName] = useState("API DriftWatch");  
+const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
+const [oldFile, setOldFile] = useState<File | null>(null);
   const [newFile, setNewFile] = useState<File | null>(null);
   const [oldError, setOldError] = useState("");
   const [newError, setNewError] = useState("");
@@ -181,7 +186,7 @@ const mockIntelligence = {
   ];
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${darkMode ? "dark-theme" : "light-theme"}`}>
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon">
@@ -224,10 +229,16 @@ const mockIntelligence = {
         </nav>
 
         <div className="sidebar-bottom">
-          <button className="nav-item">
-            <Settings size={19} />
-            <span>Settings</span>
-          </button>
+          <button
+  className={`nav-item ${activePage === "Settings" ? "active" : ""}`}
+  onClick={() => {
+    setActivePage("Settings");
+    setSidebarOpen(false);
+  }}
+>
+  <Settings size={19} />
+  <span>Settings</span>
+</button>
           <button className="nav-item">
             <CircleHelp size={19} />
             <span>Help & Support</span>
@@ -327,6 +338,89 @@ const mockIntelligence = {
   </ul>
 </div>
 </div>
+                  ) : activePage === "Settings" ? (
+            <div className="intelligence-page">
+              <h1>Settings</h1>
+              <p>Manage your API DriftWatch workspace preferences.</p>
+
+              <div className="intelligence-card">
+  <h2>General Settings</h2>
+
+  <div className="setting-option">
+    <div>
+      <h3>Workspace Name</h3>
+      <p>Change your project workspace name.</p>
+    </div>
+
+    <input
+      type="text"
+      value={workspaceName}
+      onChange={(e) => setWorkspaceName(e.target.value)}
+      className="setting-input"
+    />
+  </div>
+
+  <p>Workspace Type: Project Workspace</p>
+</div>
+              <div className="intelligence-card">
+  <h2>Notification Settings</h2>
+  <p>Choose which notifications you want to receive.</p>
+
+  <div className="setting-option">
+    <div>
+      <h3>Breaking Change Alerts</h3>
+      <p>Get notified when a breaking API change is detected.</p>
+    </div>
+    <input
+      type="checkbox"
+      checked={breakingAlerts}
+      onChange={(e) => setBreakingAlerts(e.target.checked)}
+    />
+  </div>
+
+  <div className="setting-option">
+    <div>
+      <h3>API Comparison Updates</h3>
+      <p>Get notified about API comparison results.</p>
+    </div>
+    <input
+      type="checkbox"
+      checked={comparisonAlerts}
+      onChange={(e) => setComparisonAlerts(e.target.checked)}
+    />
+  </div>
+
+  <div className="setting-option">
+    <div>
+      <h3>Weekly Workspace Summary</h3>
+      <p>Receive a summary of workspace activity.</p>
+    </div>
+    <input
+      type="checkbox"
+      checked={weeklySummary}
+      onChange={(e) => setWeeklySummary(e.target.checked)}
+    />
+  </div>
+</div>
+              <div className="intelligence-card">
+  <h2>Appearance</h2>
+
+  <div className="setting-option">
+    <div>
+      <h3>Dark Mode</h3>
+      <p>Switch between dark and light appearance.</p>
+    </div>
+
+    <input
+      type="checkbox"
+      checked={darkMode}
+      onChange={(e) => setDarkMode(e.target.checked)}
+    />
+  </div>
+
+  <p>Current Theme: {darkMode ? "Dark" : "Light"}</p>
+</div>
+            </div>
           ) : (
             <>
               <section className="welcome-section">

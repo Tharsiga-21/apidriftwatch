@@ -1203,3 +1203,128 @@ button {
 .finding-item li::marker {
   color: #60a5fa;
 }
+.setting-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.setting-option:last-child {
+  border-bottom: none;
+}
+
+.setting-option h3 {
+  color: #a78bfa;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.setting-option p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Modern Toggle Switch */
+
+.setting-option input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px;
+  height: 25px;
+  background: #475569;
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  flex-shrink: 0;
+}
+
+.setting-option input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.3s ease;
+}
+
+.setting-option input[type="checkbox"]:checked {
+  background: #8b5cf6;
+}
+
+.setting-option input[type="checkbox"]:checked::before {
+  transform: translateX(21px);
+}
+.setting-input {
+  background: #202c41;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #f8fafc;
+  font-size: 14px;
+  width: 220px;
+  outline: none;
+}
+
+.setting-input:focus {
+  border-color: #8b5cf6;
+}
+/* Light Theme */
+
+.light-theme {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.light-theme .main-content {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.light-theme .topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.light-theme .breadcrumb {
+  color: #334155;
+}
+
+.light-theme .intelligence-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.light-theme .intelligence-card p,
+.light-theme .intelligence-card li {
+  color: #475569;
+}
+
+.light-theme .intelligence-card h2 {
+  color: #2563eb;
+}
+
+.light-theme .intelligence-card h3 {
+  color: #7c3aed;
+}
+
+.light-theme .intelligence-card h4 {
+  color: #059669;
+}
+
+.light-theme .setting-option {
+  border-bottom-color: #e2e8f0;
+}
+
+.light-theme .setting-input {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
