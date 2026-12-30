@@ -1,0 +1,181 @@
+
+.api-radar {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px 28px;
+  margin: 20px 0;
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(120deg, #101d20, #111827);
+  color: #e5e7eb;
+}
+
+.radar-visual {
+  position: relative;
+  width: 125px;
+  height: 125px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle, #164e4a, #102b30 65%, #0b171b);
+}
+
+.radar-ring {
+  position: absolute;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  border-radius: 50%;
+  inset: 10%;
+}
+
+.ring-two {
+  inset: 25%;
+}
+
+.ring-three {
+  inset: 40%;
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(45, 212, 191, 0.45) 70deg,
+    transparent 110deg
+  );
+  animation: radar-spin 3s linear infinite;
+}
+
+.radar-center {
+  position: absolute;
+  inset: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #134e4a;
+  color: #5eead4;
+  font-weight: 700;
+  font-size: 13px;
+  z-index: 2;
+}
+
+.radar-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5eead4;
+  box-shadow: 0 0 12px #2dd4bf;
+  animation: radar-pulse 1.5s infinite alternate;
+  z-index: 2;
+}
+
+.dot-one {
+  top: 25%;
+  left: 65%;
+}
+
+.dot-two {
+  top: 65%;
+  left: 22%;
+}
+
+.dot-three {
+  top: 76%;
+  left: 72%;
+}
+
+.radar-info {
+  flex: 1;
+}
+
+.radar-label {
+  color: #5eead4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.radar-info h3 {
+  margin: 7px 0;
+  font-size: 17px;
+}
+
+.radar-info p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.radar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9ca3af;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.radar-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  box-shadow: 0 0 8px #2dd4bf;
+}
+
+.finished .radar-sweep {
+  animation-play-state: paused;
+  opacity: 0.25;
+}
+
+@keyframes radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radar-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@media (max-width: 600px) {
+  .api-radar {
+    gap: 16px;
+    padding: 18px;
+    flex-wrap: wrap;
+  }
+
+  .radar-visual {
+    width: 95px;
+    height: 95px;
+  }
+
+  .radar-center {
+    inset: 32px;
+  }
+
+  .radar-status {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep,
+  .radar-dot {
+    animation: none;
+  }
+}
