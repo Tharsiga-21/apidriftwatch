@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 import { runImpactAnalysis } from "./services/api";
+import IntroSplash from "./components/IntroSplash";
 
 // Converts one change from the backend into a row for the table.
 function describeChange(change: any) {
@@ -66,6 +67,7 @@ function App() {
   const [depsFile, setDepsFile] = useState<File | null>(null);
   const [depsError, setDepsError] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const validateFile = async (file: File): Promise<string> => {
     const allowedExtensions = [".json", ".yaml", ".yml"];
@@ -206,7 +208,9 @@ function App() {
     { name: "API Comparison", icon: GitCompareArrows },
     { name: "AI Intelligence", icon: BrainCircuit },
   ];
-
+  if (showIntro) {
+    return <IntroSplash onFinish={() => setShowIntro(false)} />;
+  }
   return (
     <div
       className={`app-container ${
@@ -706,7 +710,7 @@ function App() {
                     <GitCompareArrows size={19} />
                   </div>
                   <h2>{apiResult ? 1 : "—"}</h2>
-                  <p>Comparisons will appear here</p>
+                  <p>{apiResult ? "Latest comparison complete" : "Comparisons will appear here"}</p>
                 </div>
 
                 <div className="stat-card">
@@ -715,7 +719,7 @@ function App() {
                     <ShieldCheck size={19} />
                   </div>
                   <h2>{apiResult ? breakingChanges : "—"}</h2>
-                  <p>Awaiting API analysis</p>
+                  <p>{apiResult ? (breakingChanges > 0 ? "Review before release" : "None found") : "Awaiting API analysis"}</p>
                 </div>
 
                 <div className="stat-card">
@@ -724,7 +728,7 @@ function App() {
                     <Network size={19} />
                   </div>
                   <h2>{apiResult ? affectedApps.length : "—"}</h2>
-                  <p>Awaiting impact analysis</p>
+                  <p>{apiResult ? (affectedApps.length > 0 ? "Teams to notify" : "No dependent apps") : "Awaiting impact analysis"}</p>
                 </div>
 
                 <div className="stat-card">
@@ -733,7 +737,7 @@ function App() {
                     <Activity size={19} />
                   </div>
                   <h2>{apiResult ? riskLabel : "—"}</h2>
-                  <p>No analysis available yet</p>
+                  <p>{apiResult ? `Risk level: ${riskLabel}` : "No analysis available yet"}</p>
                 </div>
               </section>
 
@@ -859,7 +863,7 @@ function App() {
                   </div>
                 </div>
 
-                                <div className="upload-card dependencies-card">
+                <div className="upload-card dependencies-card">
                   <div className="upload-card-heading">
                     <div className="file-icon">
                       <FileJson size={22} />
@@ -909,6 +913,7 @@ function App() {
                     <p className="upload-error">{depsError}</p>
                   )}
                 </div>
+
                 <div className="comparison-footer">
                   <span>Supported formats: JSON, YAML</span>
 
@@ -931,6 +936,12 @@ function App() {
                 </div>
 
                 {apiError && <p className="upload-error">{apiError}</p>}
+
+                {isComparing && (
+                  <p className="selected-file">
+                    The backend is waking up. This can take up to a minute the first time.
+                  </p>
+                )}
               </section>
 
               {showResults && apiResult && (
@@ -942,6 +953,23 @@ function App() {
                     </div>
 
                     <span className="version-label">COMPLETED</span>
+                  </div>
+
+                  <div
+                    className="affected-app"
+                    style={{
+                      marginBottom: 16,
+                      borderColor: breakingChanges > 0 ? "#ef4444" : "#22c55e",
+                    }}
+                  >
+                    <div>
+                      <h4>Release recommendation</h4>
+                      <p>{intelligence.release_recommendation}</p>
+                    </div>
+
+                    <span className={`risk-badge ${riskLevel.toLowerCase()}`}>
+                      {riskLabel} Risk
+                    </span>
                   </div>
 
                   <div className="results-summary">
@@ -1114,9 +1142,7 @@ function App() {
                 <div className="section-heading">
                   <div>
                     <h2>Recent Activity</h2>
-                    <p>
-                        Your most recent comparison appears here.
-                    </p>
+                    <p>Your most recent comparison appears here.</p>
                   </div>
 
                   <ArrowUpRight size={19} />
@@ -1137,7 +1163,7 @@ function App() {
                       {riskLabel} Risk
                     </span>
                   </div>
-                ) : ( 
+                ) : (
                   <div className="empty-state">
                     <div className="empty-icon">
                       <Activity size={27} />
