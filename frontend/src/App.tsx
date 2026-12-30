@@ -14,12 +14,15 @@ import {
   ArrowUpRight,
   ChevronDown,
   CircleHelp,
+  Sun,
+  Moon,
   Menu,
   X,
 } from "lucide-react";
 import "./App.css";
 import { runImpactAnalysis } from "./services/api";
 import IntroSplash from "./components/IntroSplash";
+import { flushSync } from "react-dom";
 
 // Converts one change from the backend into a row for the table.
 function describeChange(change: any) {
@@ -104,7 +107,43 @@ function App() {
 
     return "";
   };
+ 
+    const toggleTheme = (e: React.MouseEvent) => {
+    const update = () => setDarkMode((d) => !d);
 
+    // Browsers without View Transitions just switch instantly.
+    if (!(document as any).startViewTransition) {
+      update();
+      return;
+    }
+
+    const x = e.clientX;
+    const y = e.clientY;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = (document as any).startViewTransition(() => {
+      flushSync(update);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 650,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    });
+  };
   const handleCompare = async () => {
     if (!oldFile || !newFile) {
       alert("Please upload both API specifications.");
@@ -349,6 +388,18 @@ function App() {
           </div>
 
           <div className="topbar-actions">
+               <button
+              className={`theme-toggle ${darkMode ? "is-dark" : "is-light"}`}
+              onClick={(e) => toggleTheme(e)}
+              aria-label="Toggle theme"
+              title={darkMode ? "Switch to light" : "Switch to dark"}
+            >
+              <span className="theme-toggle-track">
+                <span className="theme-toggle-knob">
+                  {darkMode ? <Moon size={14} /> : <Sun size={14} />}
+                </span>
+              </span>
+            </button>
             <div style={{ position: "relative" }}>
               <button
                 className="icon-button"
