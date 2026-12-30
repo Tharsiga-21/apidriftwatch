@@ -195,7 +195,11 @@ def build_intelligence(comparison: dict, impact: dict, risk: dict) -> dict:
 
     return {
         "headline": headline,
-        "release_recommendation": RELEASE_BY_RISK.get(risk["level"], "Review required"),
+        "release_recommendation": (
+            "Review required"
+            if breaking and risk["level"] in ("none", "low")
+            else RELEASE_BY_RISK.get(risk["level"], "Review required")
+        ),
         "findings": findings,
         "general_actions": GENERAL_ACTIONS if breaking else [],
     }
