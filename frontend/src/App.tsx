@@ -1115,24 +1115,41 @@ function App() {
                   <div>
                     <h2>Recent Activity</h2>
                     <p>
-                      Your API comparison history will appear here.
+                        Your most recent comparison appears here.
                     </p>
                   </div>
 
                   <ArrowUpRight size={19} />
                 </div>
 
-                <div className="empty-state">
-                  <div className="empty-icon">
-                    <Activity size={27} />
-                  </div>
+                {apiResult ? (
+                  <div className="affected-app">
+                    <div>
+                      <h4>Last comparison</h4>
+                      <p>
+                        {apiResult.comparison.summary.breaking} breaking,{" "}
+                        {apiResult.comparison.summary.non_breaking} non-breaking
+                        changes
+                      </p>
+                    </div>
 
-                  <h3>No comparison activity yet</h3>
-                  <p>
-                    Upload your first pair of API specifications
-                    to start monitoring changes.
-                  </p>
-                </div>
+                    <span className={`risk-badge ${riskLevel.toLowerCase()}`}>
+                      {riskLabel} Risk
+                    </span>
+                  </div>
+                ) : ( 
+                  <div className="empty-state">
+                    <div className="empty-icon">
+                      <Activity size={27} />
+                    </div>
+
+                    <h3>No comparison activity yet</h3>
+                    <p>
+                      Upload your first pair of API specifications
+                      to start monitoring changes.
+                    </p>
+                  </div>
+                )}
               </section>
 
               <footer className="footer">
