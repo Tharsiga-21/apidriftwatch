@@ -1077,3 +1077,129 @@ button {
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* AI Intelligence Page */
+
+.intelligence-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 30px;
+}
+
+.intelligence-page > h1 {
+  font-size: 28px;
+  color: #f1f5f9;
+  margin: 0;
+}
+
+.intelligence-page > p {
+  color: #94a3b8;
+  margin: -14px 0 0;
+}
+
+.intelligence-card {
+  background: #172033;
+  border: 1px solid #29364d;
+  border-radius: 14px;
+  padding: 24px;
+  color: #e2e8f0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.intelligence-card h2 {
+  font-size: 18px;
+  color: #f8fafc;
+  margin: 0 0 18px;
+}
+
+.intelligence-card h3 {
+  font-size: 17px;
+  color: #f1f5f9;
+  margin: 12px 0;
+}
+
+.intelligence-card h4 {
+  color: #cbd5e1;
+  font-size: 14px;
+  margin: 22px 0 10px;
+}
+
+.intelligence-card p {
+  color: #cbd5e1;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.finding-item {
+  background: #202c41;
+  border: 1px solid #35445e;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 12px;
+}
+
+.finding-item h3 {
+  color: #f8fafc;
+}
+
+.finding-item ul,
+.intelligence-card ul {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+
+.finding-item li,
+.intelligence-card li {
+  color: #cbd5e1;
+  line-height: 1.8;
+  margin-bottom: 6px;
+}
+
+.finding-item p strong {
+  color: #94a3b8;
+}
+
+.finding-item p strong + span {
+  color: #f8fafc;
+}
+
+@media (max-width: 768px) {
+  .intelligence-page {
+    gap: 16px;
+  }
+
+  .intelligence-card {
+    padding: 16px;
+  }
+
+  .finding-item {
+    padding: 14px;
+  }
+}
+/* Intelligence coloured subheadings */
+
+.intelligence-card h2 {
+  color: #60a5fa;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 12px;
+}
+
+.intelligence-card h3 {
+  color: #a78bfa;
+}
+
+.intelligence-card h4 {
+  color: #34d399;
+}
+
+.finding-item h3 {
+  color: #fbbf24;
+}
+
+.intelligence-card li::marker,
+.finding-item li::marker {
+  color: #60a5fa;
+}
