@@ -239,10 +239,18 @@ const mockIntelligence = {
   <Settings size={19} />
   <span>Settings</span>
 </button>
-          <button className="nav-item">
-            <CircleHelp size={19} />
-            <span>Help & Support</span>
-          </button>
+          <button
+  className={`nav-item ${
+    activePage === "Help & Support" ? "active" : ""
+  }`}
+  onClick={() => {
+    setActivePage("Help & Support");
+    setSidebarOpen(false);
+  }}
+>
+  <CircleHelp size={19} />
+  <span>Help & Support</span>
+</button>
 
           <div className="profile">
             <div className="avatar">AD</div>
@@ -422,7 +430,53 @@ const mockIntelligence = {
 </div>
             </div>
           ) : (
+
             <>
+            ) : activePage === "Help & Support" ? (
+  <div className="intelligence-page">
+    <h1>Help & Support</h1>
+    <p>Find answers and get help with API DriftWatch.</p>
+
+    <div className="intelligence-card">
+      <h2>Help Centre</h2>
+      <p>Welcome to API DriftWatch Help Centre.</p>
+      <p>Learn how to upload API specifications, compare APIs and understand detected changes.</p>
+    </div>
+
+    <div className="intelligence-card">
+      <h2>Frequently Asked Questions</h2>
+
+      <div className="finding-item">
+        <h3>1. What is API DriftWatch?</h3>
+        <p>API DriftWatch helps identify API changes and understand their potential impact.</p>
+      </div>
+
+      <div className="finding-item">
+        <h3>2. Which file formats are supported?</h3>
+        <p>JSON, YAML and YML API specification files.</p>
+      </div>
+
+      <div className="finding-item">
+        <h3>3. What is a breaking change?</h3>
+        <p>A change that may cause existing applications using the API to stop working correctly.</p>
+      </div>
+
+      <div className="finding-item">
+        <h3>4. What is AI Intelligence?</h3>
+        <p>It provides insights, release recommendations and suggested actions for detected API changes.</p>
+      </div>
+    </div>
+
+    <div className="intelligence-card">
+      <h2>Contact Support</h2>
+      <p>Need assistance? Contact your project administrator for support.</p>
+    </div>
+
+    <div className="intelligence-card">
+      <h2>Report an Issue</h2>
+      <p>Found a problem? You can report it to your project administrator.</p>
+    </div>
+  </div>
               <section className="welcome-section">
                 <div>
                   <div className="eyebrow">
