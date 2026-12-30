@@ -1,4 +1,5 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from app.parser import load_specification, extract_operations
 from app.analyzer import compare_operations
 from app.impact_analyzer import analyze_impact, load_dependencies
@@ -7,6 +8,17 @@ from app.test_generator import suggest_tests
 from app.intelligence import build_intelligence
 
 app = FastAPI(title="API DriftWatch")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "https://apidriftwatch.vercel.app",
+        "https://apidriftwatch-nine.vercel.app",
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
