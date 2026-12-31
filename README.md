@@ -1,16 +1,17 @@
 <div align="center">
 
 ![Banner](https://capsule-render.vercel.app/api?type=waving&color=F59E0B&height=220&section=header&text=API%20DriftWatch&fontSize=60&fontColor=0C0A09&animation=fadeIn)
+
 [![Typing](https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=1000&color=F59E0B&center=true&vCenter=true&width=800&lines=Know+what+your+API+changes+could+break;Detect+breaking+changes+before+deployment;Find+the+apps+that+depend+on+your+API)](https://git.io/typing-svg)
 
 ![Python](https://img.shields.io/badge/Python-3.12+-F59E0B?logo=python&logoColor=1C1917)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-F59E0B?logo=fastapi&logoColor=1C1917)
 ![React](https://img.shields.io/badge/React-frontend-F59E0B?logo=react&logoColor=1C1917)
-![Tests](https://img.shields.io/badge/tests-pytest-F59E0B?logo=pytest&logoColor=1C1917)
+![Tests](https://img.shields.io/badge/tests-15%20passing-F59E0B?logo=pytest&logoColor=1C1917)
 
 [![Backend status](https://img.shields.io/website?url=https%3A%2F%2Fapidriftwatch.onrender.com%2Fhealth&label=backend&up_message=online&down_message=offline&up_color=F59E0B&down_color=red&labelColor=1C1917&style=for-the-badge)](https://apidriftwatch.onrender.com/docs)
 
-[**Live Backend**](https://apidriftwatch.onrender.com) · [**API Docs**](https://apidriftwatch.onrender.com/docs)
+[**Live App**](https://apidriftwatch-nine.vercel.app) · [**Live Backend**](https://apidriftwatch.onrender.com) · [**API Docs**](https://apidriftwatch.onrender.com/docs)
 
 </div>
 
@@ -22,13 +23,13 @@ API DriftWatch compares two versions of an OpenAPI specification and answers the
 
 | Question | What DriftWatch shows |
 | --- | --- |
-| What changed? | Added, removed and modified endpoints, parameters and fields |
+| What changed? | Added, removed and modified endpoints, parameters and fields, including nested fields and array responses |
 | Is it dangerous? | Each change labelled **breaking** or **non-breaking** |
 | Who will it affect? | Dependent applications that read the changed fields |
 | How risky is it? | A score from 0 to 100 with a level: none, low, medium or high |
 | What should I test? | A regression test suggestion for each change |
 
-> **Example:** removing `delivery_time` from `GET /restaurant` is flagged as breaking, and the Food Ordering App is listed as affected.
+> **Example:** removing `restaurant_name` from `GET /restaurants` is flagged as breaking, and the Restaurant Web App is listed as affected.
 
 ---
 
@@ -43,7 +44,17 @@ flowchart LR
     E --> F[Risk score]
     E --> G[Test suggestions]
     C --> H[Change report]
+    H --> I[Dashboard]
 ```
+
+---
+
+## 🖥️ Dashboard
+
+- **Upload** the old and new specs (JSON or YAML), plus an optional dependency file
+- **Compare** to see the breaking and non-breaking changes, the affected applications, the risk level, and the suggested tests
+- **AI Intelligence** page with the findings, recommended actions and release recommendation
+- **Dark and light themes**, switchable from the top bar
 
 ---
 
@@ -69,10 +80,25 @@ cd backend
 py -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 Open **http://127.0.0.1:8000/docs** and try the endpoints there.
+
+</details>
+
+<details>
+<summary><b>Run the frontend locally</b></summary>
+
+In a second PowerShell window:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**. The frontend calls the live backend by default.
 
 </details>
 
@@ -96,7 +122,7 @@ pytest -v
 | `GET` | `/` | Status message | none |
 | `GET` | `/health` | Health check | none |
 | `POST` | `/api/compare` | Returns the changes | `old_spec`, `new_spec` |
-| `POST` | `/api/impact` | Returns changes, affected apps, risk and tests | `old_spec`, `new_spec`, optional `dependencies` |
+| `POST` | `/api/impact` | Returns changes, affected apps, risk, tests and intelligence | `old_spec`, `new_spec`, optional `dependencies` |
 
 ---
 
@@ -120,7 +146,7 @@ This file tells DriftWatch which applications use your API and which fields they
 ```
 
 - Each entry in `apps` is one application.
-- Endpoint names must match the format `METHOD /path`, such as `GET /orders`.
+- Endpoint names must match the format `METHOD /path` exactly, such as `GET /orders`. `GET /restaurant` and `GET /restaurants` are different endpoints.
 - Nested fields use dotted names, such as `address.city`.
 
 ---
@@ -129,22 +155,31 @@ This file tells DriftWatch which applications use your API and which fields they
 
 ```
 apidriftwatch/
-├── frontend/                    React frontend
-├── backend/                     Python FastAPI backend
+├── frontend/                        React + TypeScript dashboard
+│   └── src/
+│       ├── App.tsx                  Dashboard and results
+│       ├── App.css                  Dark and light themes
+│       ├── services/api.ts          Calls the backend
+│       └── components/
+│           └── IntroSplash.tsx      Intro screen
+├── backend/                         Python FastAPI backend
 │   ├── app/
-│   │   ├── main.py              API routes
-│   │   ├── parser.py            Reads OpenAPI files, including nested fields
-│   │   ├── analyzer.py          Compares two versions
-│   │   ├── impact_analyzer.py   Finds affected apps
-│   │   ├── risk_scorer.py       Calculates risk
-│   │   └── test_generator.py    Suggests regression tests
+│   │   ├── main.py                  API routes
+│   │   ├── parser.py                Reads OpenAPI files, nested fields and arrays
+│   │   ├── analyzer.py              Compares two versions
+│   │   ├── impact_analyzer.py       Finds affected apps
+│   │   ├── risk_scorer.py           Calculates risk
+│   │   ├── test_generator.py        Suggests regression tests
+│   │   └── intelligence.py          Explanations and release recommendation
 │   ├── tests/
 │   │   ├── test_parser.py
+│   │   ├── test_arrays.py
 │   │   ├── test_analyzer.py
-│   │   └── test_impact.py
+│   │   ├── test_impact.py
+│   │   └── test_intelligence.py
 │   └── requirements.txt
-├── sample-data/                 Example specs and dependency file
-├── docs/                        Architecture notes
+├── sample-data/                     Example specs and dependency files
+├── docs/                            Architecture notes
 ├── LICENSE
 └── README.md
 ```
@@ -156,7 +191,9 @@ apidriftwatch/
 - **Nested depth:** objects are compared down to five levels. Deeper fields are not reported.
 - **Possible renames** are a guess. They're flagged only when exactly one field of a type is removed and exactly one of the same type is added on the same endpoint. Anything ambiguous is reported as a removal and an addition.
 - **Dependencies are manual.** The teams that own the applications must supply the dependency file. DriftWatch can't detect it automatically.
+- **Only the 200 response** is compared for response fields. Other status codes are not checked.
 - **Supported formats:** OpenAPI 3, including `$ref` references to schemas in the same file. Swagger 2.0 and references to other files are not supported.
+- **Free hosting:** the backend sleeps when idle, so the first comparison can take up to a minute.
 
 ---
 
