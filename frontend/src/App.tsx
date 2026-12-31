@@ -24,6 +24,8 @@ import { runImpactAnalysis } from "./services/api";
 import IntroSplash from "./components/IntroSplash";
 import { flushSync } from "react-dom";
 import ApiRadar from "./components/ApiRadar";
+import ReleaseVerdict from "./components/ReleaseVerdict";
+
 
 // Converts one change from the backend into a row for the table.
 function describeChange(change: any) {
@@ -72,6 +74,7 @@ function App() {
   const [depsError, setDepsError] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+    const [revertedIdx, setRevertedIdx] = useState<number[]>([]);
 
   const validateFile = async (file: File): Promise<string> => {
     const allowedExtensions = [".json", ".yaml", ".yml"];
@@ -157,6 +160,7 @@ function App() {
     try {
       const result = await runImpactAnalysis(oldFile, newFile, depsFile ?? undefined);
       setApiResult(result);
+      setRevertedIdx([]);
       setSelectedChange(
         result.comparison.modified_endpoints[0]?.changes[0]?.field ??
           result.comparison.removed_endpoints[0] ??
@@ -243,6 +247,72 @@ function App() {
     };
   });
 
+    // What-if simulation. Uses the same rules as risk_scorer.py and
+  // impact_analyzer.py, and never changes the real result.
+  const simChanges: any[] = apiResult
+    ? [
+        ...apiResult.comparison.removed_endpoints.map((e: string) => ({
+          type: "endpoint_removed", field: e, endpoint: e, severity: "breaking",
+        })),
+        ...apiResult.comparison.added_endpoints.map((e: string) => ({
+          type: "endpoint_added", field: e, endpoint: e, severity: "non_breaking",
+        })),
+        ...apiResult.comparison.modified_endpoints.flatMap((m: any) =>
+          m.changes.map((c: any) => ({ ...c, endpoint: m.endpoint }))
+        ),
+      ]
+    : [];
+
+  const simulation = (() => {
+    if (!apiResult) return null;
+
+    const kept = simChanges.filter((_, i) => !revertedIdx.includes(i));
+    const reverted = simChanges.filter((_, i) => revertedIdx.includes(i));
+
+    // Weights match risk_scorer.py: breaking 10, non-breaking 1, added endpoints 0
+    let score = 0;
+    for (const c of kept) {
+      if (c.type === "endpoint_added") continue;
+      score += c.severity === "breaking" ? 10 : 1;
+    }
+
+    const isCaused = (item: any) =>
+      reverted.some((c) =>
+        c.type === "endpoint_removed"
+          ? item.reason === "endpoint removed" && item.endpoint === c.field
+          : item.endpoint === c.endpoint && item.reason === `${c.type} on '${c.field}'`
+      );
+
+    const keptApps = new Set(
+      (apiResult.impact?.affected_apps ?? [])
+        .filter((item: any) => !isCaused(item))
+        .map((item: any) => item.app)
+    );
+    score += 5 * keptApps.size;
+    score = Math.min(score, 100);
+
+    const level = score === 0 ? "none" : score <= 20 ? "low" : score <= 50 ? "medium" : "high";
+    const keptBreaking = kept.some((c) => c.severity === "breaking");
+
+    const releaseByLevel: Record<string, string> = {
+      none: "Safe to release",
+      low: "Safe to release, with the notes below",
+      medium: "Review required",
+      high: "Do not release until affected applications are updated",
+    };
+    const release =
+      keptBreaking && (level === "none" || level === "low")
+        ? "Review required"
+        : releaseByLevel[level];
+
+    return {
+      score,
+      level,
+      release,
+      apps: keptApps.size,
+      breaking: kept.filter((c) => c.severity === "breaking").length,
+    };
+  })();
   const navigation = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "API Comparison", icon: GitCompareArrows },
@@ -1003,6 +1073,10 @@ function App() {
 
               {showResults && apiResult && (
                 <section className="results-section">
+                  <ReleaseVerdict
+                     recommendation={apiResult.intelligence.release_recommendation}
+                     riskLevel={apiResult.risk.level}
+                  />
                   <div className="section-heading">
                     <div>
                       <h2>API Comparison Results</h2>
@@ -1056,38 +1130,107 @@ function App() {
                           <th>Old API</th>
                           <th>New API</th>
                           <th>Change Type</th>
+                          <th>What-if</th>
                         </tr>
                       </thead>
 
                       <tbody>
-                        {changeRows.map((change, index) => (
-                          <tr
-                            key={index}
-                            onClick={() =>
-                              setSelectedChange(change.field)
-                            }
-                            style={{ cursor: "pointer" }}
-                          >
-                            <td>{change.field}</td>
-                            <td>{change.oldValue}</td>
-                            <td>{change.newValue}</td>
-                            <td>
-                              <span
-                                className={
-                                  change.changeType === "Breaking"
-                                    ? "breaking-badge"
-                                    : "nonbreaking-badge"
-                                }
-                              >
-                                {change.changeType}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
+                        {changeRows.map((change, index) => {
+                          const isReverted = revertedIdx.includes(index);
+                          return (
+                            <tr
+                              key={index}
+                              onClick={() => setSelectedChange(change.field)}
+                              style={{ cursor: "pointer", opacity: isReverted ? 0.45 : 1 }}
+                            >
+                              <td>{change.field}</td>
+                              <td>{change.oldValue}</td>
+                              <td>{change.newValue}</td>
+                              <td>
+                                <span
+                                  className={
+                                    change.changeType === "Breaking"
+                                      ? "breaking-badge"
+                                      : "nonbreaking-badge"
+                                  }
+                                >
+                                  {change.changeType}
+                                </span>
+                              </td>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  checked={isReverted}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={() =>
+                                    setRevertedIdx((prev) =>
+                                      prev.includes(index)
+                                        ? prev.filter((i) => i !== index)
+                                        : [...prev, index]
+                                    )
+                                  }
+                                  aria-label={`Revert ${change.field} in simulation`}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
 
+                                    <div className="whatif-panel">
+                    <div className="whatif-header">
+                      <div>
+                        <h3>What-if release simulator</h3>
+                        <p>
+                          Tick a change in the table to see how the score and affected
+                          apps would change if it were reverted. The real result is unchanged.
+                        </p>
+                      </div>
+
+                      {revertedIdx.length > 0 && (
+                        <button className="whatif-reset" onClick={() => setRevertedIdx([])}>
+                          Reset
+                        </button>
+                      )}
+                    </div>
+
+                    {simulation && (
+                      <div className="whatif-grid">
+                        <div className="whatif-card">
+                          <span>Current score</span>
+                          <strong>{apiResult.risk.score}</strong>
+                          <small>{riskLabel}</small>
+                        </div>
+
+                        <div className="whatif-arrow">→</div>
+
+                        <div className={`whatif-card whatif-${simulation.level}`}>
+                          <span>Simulated score</span>
+                          <strong>{simulation.score}</strong>
+                          <small>
+                            {simulation.level.charAt(0).toUpperCase() + simulation.level.slice(1)}
+                          </small>
+                        </div>
+
+                        <div className="whatif-card">
+                          <span>Affected apps</span>
+                          <strong>{simulation.apps}</strong>
+                          <small>{affectedApps.length} currently</small>
+                        </div>
+
+                        <div className="whatif-card whatif-wide">
+                          <span>Release recommendation</span>
+                          <strong>{simulation.release}</strong>
+                          <small>
+                            {simulation.breaking} breaking{" "}
+                            {simulation.breaking === 1 ? "change" : "changes"} remaining
+                          </small>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <div className="change-details">
                     <h3>API Change Details</h3>
 
