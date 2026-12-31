@@ -191,7 +191,6 @@ apidriftwatch/
 - **Nested depth:** objects are compared down to five levels. Deeper fields are not reported.
 - **Possible renames** are a guess. They're flagged only when exactly one field of a type is removed and exactly one of the same type is added on the same endpoint. Anything ambiguous is reported as a removal and an addition.
 - **Dependencies are manual.** The teams that own the applications must supply the dependency file. DriftWatch can't detect it automatically.
-- **Only the 200 response** is compared for response fields. Other status codes are not checked.
 - **Supported formats:** OpenAPI 3, including `$ref` references to schemas in the same file. Swagger 2.0 and references to other files are not supported.
 - **Free hosting:** the backend sleeps when idle, so the first comparison can take up to a minute.
 
