@@ -2455,3 +2455,166 @@ button {
     min-width: 560px;
   }
 }
+/* What-if release simulator */
+.app-container.light-theme {
+  --surface: #ffffff;
+  --surface-2: #f8f7fc;
+  --border: rgba(28, 25, 23, 0.1);
+  --border-strong: rgba(28, 25, 23, 0.18);
+  --text: #1a1625;
+  --text-muted: #5b5670;
+  --accent: #059669;
+  --warn: #b45309;
+  --danger: #dc2626;
+}
+
+.app-container .whatif-panel {
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  animation: section-rise 0.5s ease both;
+}
+
+.app-container .whatif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.app-container .whatif-header h3 {
+  margin: 0 0 4px;
+}
+
+.app-container .whatif-header p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.app-container .whatif-reset {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.app-container .whatif-reset:hover {
+  color: var(--text);
+}
+
+.app-container .whatif-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.app-container .whatif-wide {
+  grid-column: 1 / -1;
+}
+
+.app-container .whatif-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  transition: border-color 0.3s ease;
+}
+
+.app-container .whatif-card span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.app-container .whatif-card strong {
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.app-container .whatif-card small {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.app-container .whatif-none,
+.app-container .whatif-low {
+  border-color: rgba(52, 211, 153, 0.4);
+}
+.app-container .whatif-none strong,
+.app-container .whatif-low strong {
+  color: var(--accent);
+}
+
+.app-container .whatif-medium {
+  border-color: rgba(245, 185, 66, 0.4);
+}
+.app-container .whatif-medium strong {
+  color: var(--warn);
+}
+
+.app-container .whatif-high {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.app-container .whatif-high strong {
+  color: var(--danger);
+}
+
+.app-container .whatif-arrow {
+  align-self: center;
+  font-size: 22px;
+  color: var(--text-muted);
+}
+
+.app-container .changes-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .app-container .whatif-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-container .whatif-arrow {
+    display: none;
+  }
+}
+/* Align all results sections on one left edge */
+.app-container.dark-theme .changes-table {
+  padding: 20px 24px 8px;
+}
+
+.app-container.dark-theme .changes-table > h3 {
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.app-container.dark-theme .changes-table th:first-child,
+.app-container.dark-theme .changes-table td:first-child {
+  padding-left: 0;
+}
+
+.app-container.dark-theme .changes-table th:last-child,
+.app-container.dark-theme .changes-table td:last-child {
+  padding-right: 0;
+}
+
+.app-container.dark-theme .whatif-panel,
+.app-container.dark-theme .change-details {
+  padding: 22px 24px;
+}
